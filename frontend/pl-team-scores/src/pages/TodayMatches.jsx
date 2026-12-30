@@ -27,10 +27,18 @@ export default function Today() {
       <div className="flex flex-col items-center">
         <h1 className="font-bold text-white text-2xl mt-4">Today's Matches</h1>
         {matches.length > 0 ? (
-          <div>
+          <div className="mt-6 w-full overflow-x-auto px-4">
+            <div
+              className="mx-auto grid w-max gap-x-40 gap-y-6"
+              style={{
+                gridTemplateColumns: `repeat(${Math.min(4, Math.ceil(matches.length / 5))}, minmax(220px, 1fr))`,
+                gridTemplateRows: "repeat(5, auto)",
+                gridAutoFlow: "column",
+              }}
+            >
             {matches.map((match) => {
               return (
-                <div className="w-full h-auto flex flex-col items-center font-semibold mt-10 text-white">
+                <div key={match.id} className="h-auto flex flex-col items-center font-semibold text-white">
                   <div className="flex flex-row w-full gap-5 items-center justify-center">
                     <div className="flex flex-col items-center justify-between">
                       <img
@@ -56,9 +64,10 @@ export default function Today() {
                 </div>
               );
             })}
+            </div>
           </div>
         ) : (
-          <div>No Matches Today</div>
+          <div>No Matches </div>
         )}
       </div>
     </>
