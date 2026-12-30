@@ -1,0 +1,17 @@
+const { createClient } = require("redis");
+
+const client = createClient();
+
+const connect = async () => {
+  client.on("error", (err) => console.log("Redis Client Error", err));
+
+  await client.connect();
+};
+
+const test = async () => {
+  await client.set("key", "random");
+  const value = await client.get("key");
+  console.log(value);
+};
+connect();
+test();
