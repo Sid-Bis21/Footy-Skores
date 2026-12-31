@@ -67,7 +67,7 @@ export default function Today() {
             </div>
           </div>
         ) : (
-          <div>No Matches </div>
+          <div className="text-white">No Matches Today</div>
         )}
       </div>
     </>
