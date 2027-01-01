@@ -29,14 +29,15 @@ app.listen(8000, () => {
   console.log("Listening on Port 8000");
 });
 app.get("/return-matches", async (req, res) => {
-    const matches = await fetch("https://api.football-data.org/v4/competitions/PL/matches/?status=SCHEDULED&IN_PLAY",
+  const matches = await fetch(
+    "https://api.football-data.org/v4/competitions/PL/matches/?status=SCHEDULED&IN_PLAY",
     {
       headers: {
         "X-Auth-Token": process.env.FD_API_KEY,
       },
     },
   );
-  
+
   const plMatchesObj = await matches.json();
   const plMatches = plMatchesObj.matches;
   const today = new Date();
@@ -81,11 +82,11 @@ app.get("/return-teams", async (req, res) => {
     data: JSON.stringify(teamNames),
     time: Date.now(),
   });
-  try{
-  res.send(teamNames);
-  }
-  catch(error){
-    if(error?.code === "ERR_HTTP_HEADERS_SENT" )console.log("Cached don't throw");
+  try {
+    res.send(teamNames);
+  } catch (error) {
+    if (error?.code === "ERR_HTTP_HEADERS_SENT")
+      console.log("Cached don't throw");
     else throw error;
   }
 });
@@ -95,7 +96,9 @@ app.get("/return-matches/:id", async (req, res) => {
   const cachedApiData = await client.hGetAll(`teamMatches${req.params.id}`);
   if (cachedApiData.data) {
     const val = JSON.parse(cachedApiData.data);
-    console.log('Cached');
+    console.log("Cached");
+    const ttl = await client.ttl(`teamMatches${req.params.id}`);
+    console.log(ttl);
     res.send(val);
   }
   // console.log(req.params.id);
@@ -112,15 +115,19 @@ app.get("/return-matches/:id", async (req, res) => {
   const plMatches = await matches.json();
   //console.log(plMatches.matches);
   const data = JSON.stringify(plMatches.matches);
-  await client.hSet(`teamMatches${req.params.id}`,{ data: data, time: Date.now() });
+  await client.hSet(`teamMatches${req.params.id}`, {
+    data: data,
+    time: Date.now(),
+  });
+  await client.expire(`teamMatches${req.params.id}`, 60);
   const value = await client.hGet(`teamMatches${req.params.id}`, "data");
   const val = await JSON.parse(value);
   // console.log(val);
   try {
-      res.send(plMatches.matches);
-  }
-  catch(error){
-    if(error?.code === "ERR_HTTP_HEADERS_SENT" )console.log("Cached don't throw");
+    res.send(plMatches.matches);
+  } catch (error) {
+    if (error?.code === "ERR_HTTP_HEADERS_SENT")
+      console.log("Cached don't throw");
     else throw error;
   }
 });
